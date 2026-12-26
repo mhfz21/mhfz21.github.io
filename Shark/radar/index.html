@@ -27,12 +27,19 @@ button:disabled{opacity:.55}
 input:focus-visible,button:focus-visible{outline:2px solid #F5D77F;outline-offset:2px}
 #hata{min-height:1.5em;margin:12px 0 0;color:#F0A08C}
 [hidden]{display:none}
+body{--g1:#7A5A14;--g2:#3C3516;--g3:#13242A;background:radial-gradient(130% 60% at 68% -6%,var(--g1) 0%,var(--g2) 24%,var(--g3) 54%,#0A141A 78%,#04070B 100%) no-repeat}
+body[data-vakit=safak]{--g1:#A36A1D;--g2:#543A18;--g3:#16282E}body[data-vakit=gunduz]{--g1:#2C7F86;--g2:#17505A;--g3:#0F2A33}body[data-vakit=aksam]{--g1:#A0532A;--g2:#4E2E37;--g3:#14232E}body[data-vakit=gece]{--g1:#2B4C6E;--g2:#182E44;--g3:#0D1B26}
+main>img{border-radius:50%;box-shadow:0 0 0 2px #E9BB45,0 0 50px rgba(233,187,69,.28)}#bekle:not([hidden]){position:fixed;inset:0}main:has(#bekle:not([hidden]))>img{display:none}
+#bekle h1,#bekle p{position:absolute;left:20px;right:20px;margin:0}#bekle h1{top:calc(60px + env(safe-area-inset-top))}#bekle p{top:calc(94px + env(safe-area-inset-top))}
+.kad{position:absolute;left:50%;top:calc(129px + env(safe-area-inset-top));width:min(100vw - 40px,540px);aspect-ratio:1;transform:translateX(-50%)}.kad svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.kad img{position:absolute;inset:0;margin:auto;width:33.5%;height:auto;border-radius:50%;box-shadow:0 0 0 2px #E9BB45,0 0 60px rgba(233,187,69,.3)}
+.kad line{stroke:rgba(248,221,147,.16);animation:yan 1.5s linear infinite;animation-delay:calc(var(--i)*25ms - 1.5s)}@keyframes yan{0%{stroke:#F8DD93}45%,100%{stroke:rgba(248,221,147,.16)}}@media(prefers-reduced-motion:reduce){.kad line{animation:none;stroke:rgba(248,221,147,.4)}}
+input,button{border-radius:25px}button{background:#E9BB45}
 </style>
 </head>
 <body>
 <main>
 <img src="./icon-192.png" alt="">
-<div id="bekle"><h1>Shark Radar</h1><p>Açılıyor</p></div>
+<div id="bekle"><div class="kad" aria-hidden="true"><svg viewBox="0 0 720 720"></svg><img src="./icon-192.png" alt=""></div><h1>Shark Radar</h1><p>Açılıyor</p></div>
 <form id="kilit" hidden><h1>Shark Radar kilitli</h1><p>Anahtarınızı bir kez yazın; bu cihaz sonra kendiliğinden açar.</p>
 <label for="kod">Anahtar</label><input id="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="go">
 <button>Aç</button><p id="hata" role="alert"></p></form>
@@ -42,6 +49,11 @@ input:focus-visible,button:focus-visible{outline:2px solid #F5D77F;outline-offse
 (function () {
   'use strict';
   var TUZ = 'LJ/fD5EbxI/QY/9WvqCb6Q==', TUR = 600000, AD = 'shark_kilit', $ = function (i) { return document.getElementById(i); }, paket = null;
+  (function () {
+    var h = new Date().getHours(), s = document.querySelector('.kad svg'), x = 'http://www.w3.org/2000/svg', i, l, a, c = document.createElementNS(x, 'circle'); document.body.setAttribute('data-vakit', h < 5 || h > 22 ? 'gece' : h < 11 ? 'safak' : h < 18 ? 'gunduz' : 'aksam');
+    [['cx', 360], ['cy', 360], ['r', 338], ['fill', 'rgba(6,14,16,.72)'], ['stroke', 'rgba(248,221,147,.5)'], ['stroke-width', 2]].forEach(function (q) { c.setAttribute(q[0], q[1]); }); s.appendChild(c);
+    for (i = 0; i < 60; i++) { l = document.createElementNS(x, 'line'); a = i * Math.PI / 30; [['x1', 360 + 358 * Math.sin(a)], ['y1', 360 - 358 * Math.cos(a)], ['x2', 360 + (i % 5 ? 347 : 342) * Math.sin(a)], ['y2', 360 - (i % 5 ? 347 : 342) * Math.cos(a)], ['stroke-width', i % 5 ? 2.4 : 3.4]].forEach(function (q) { l.setAttribute(q[0], q[1]); }); l.style.setProperty('--i', i); s.appendChild(l); }
+  })();
   function coz64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
   function yaz64(u) { return btoa(String.fromCharCode.apply(null, u)); }
   function duz(k) { return String(k || '').toUpperCase().replace(/[İIL]/g, '1').replace(/O/g, '0').replace(/[^0-9A-Z]/g, ''); }
