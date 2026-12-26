@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#05080C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Shark Radar</title>
+<style>
+html{background:#05080C;color:#ECE7DA;color-scheme:dark;font:400 17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+main{width:100%;max-width:340px}
+img{display:block;width:84px;height:84px;margin:0 0 22px;border-radius:20px}
+h1{font-size:26px;line-height:1.2;font-weight:600;margin:0 0 8px}
+p{margin:0 0 18px;color:#B9B3A4}
+label{display:block;font-size:15px;margin:0 0 6px;color:#B9B3A4}
+input,button{font:inherit;box-sizing:border-box;width:100%;min-height:50px;border-radius:12px}
+input{background:#0E1318;border:1px solid #5C5644;color:#fff;padding:0 14px;letter-spacing:.06em}
+button{margin-top:12px;border:0;background:#E0B23C;color:#14100A;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55}
+input:focus-visible,button:focus-visible{outline:2px solid #F5D77F;outline-offset:2px}
+#hata{min-height:1.5em;margin:12px 0 0;color:#F0A08C}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<img src="./icon-192.png" alt="">
+<div id="bekle"><h1>Shark Radar</h1><p>Açılıyor</p></div>
+<form id="kilit" hidden><h1>Shark Radar kilitli</h1><p>Anahtarınızı bir kez yazın; bu cihaz sonra kendiliğinden açar.</p>
+<label for="kod">Anahtar</label><input id="kod" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" enterkeyhint="go">
+<button>Aç</button><p id="hata" role="alert"></p></form>
+</main>
+<noscript><p style="padding:24px">Bu sayfa için tarayıcıda JavaScript açık olmalı.</p></noscript>
+<script>
+(function () {
+  'use strict';
+  var TUZ = 'LJ/fD5EbxI/QY/9WvqCb6Q==', TUR = 600000, AD = 'shark_kilit', $ = function (i) { return document.getElementById(i); }, paket = null;
+  function coz64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function yaz64(u) { return btoa(String.fromCharCode.apply(null, u)); }
+  function duz(k) { return String(k || '').toUpperCase().replace(/[İIL]/g, '1').replace(/O/g, '0').replace(/[^0-9A-Z]/g, ''); }
+  function sakli() { try { var o = JSON.parse(localStorage.getItem(AD)); return o && o.t === TUZ && typeof o.k === 'string' ? coz64(o.k) : null; } catch (e) { return null; } }
+  function sakla(u) { try { localStorage.setItem(AD, JSON.stringify({t: TUZ, k: yaz64(u)})); } catch (e) { /* gizli pencere: bu acilista calisir */ } }
+  async function turet(kod) {
+    var m = await crypto.subtle.importKey('raw', new TextEncoder().encode(duz(kod)), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: coz64(TUZ), iterations: TUR}, m, 256));
+  }
+  async function paketAl(taze) {
+    if (paket && !taze) return paket; var r = await fetch('./paket.bin', {cache: taze ? 'reload' : 'no-cache'}); if (!r.ok) throw new Error('ag');
+    return paket = new Uint8Array(await r.arrayBuffer());
+  }
+  async function ac(anahtar, taze) {                // yanlis anahtarda decrypt hata verir
+    var p = await paketAl(taze), k = await crypto.subtle.importKey('raw', anahtar, 'AES-GCM', false, ['decrypt']), a = await crypto.subtle.decrypt({name: 'AES-GCM', iv: p.slice(0, 12)}, k, p.slice(12));
+    return await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  function goster(h) { document.open(); document.write(h); document.close(); }
+  function sor(m) { $('bekle').hidden = true; $('kilit').hidden = false; $('hata').textContent = m || ''; $('kilit').querySelector('button').disabled = false; $('kod').focus(); }
+  function agHatasi(e) { return e && (e.message === 'ag' || e.name === 'TypeError'); }
+  async function dene(kod) {
+    try { var a = await turet(kod), h = await ac(a); sakla(a); goster(h); }
+    catch (e) { sor(agHatasi(e) ? 'Bağlantı kurulamadı. İnternetinizi kontrol edip yeniden deneyin.' : 'Anahtar tutmadı. Harfleri kontrol edin; boşluk ve çizgi önemli değil.'); }
+  }
+  $('kilit').addEventListener('submit', function (e) { e.preventDefault(); var k = $('kod').value; if (!duz(k)) return; $('hata').textContent = ''; this.querySelector('button').disabled = true; dene(k); });
+  (async function () {
+    if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') { $('bekle').querySelector('p').textContent = 'Bu tarayıcı eski. Güncel Chrome, Edge ya da Safari ile açın.'; return; }
+    var m = /[#&]a=([^&]+)/.exec(location.hash), s = sakli();
+    if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adres kalir */ } if (!s) return dene(decodeURIComponent(m[1])); }
+    if (!s) return sor('');
+    for (var i = 0; i < 2; i++) {                    // yarim inmis paket icin bir kez daha, onbelleksiz
+      try { return goster(await ac(s, i > 0)); }
+      catch (e) { if (agHatasi(e)) { $('bekle').querySelector('p').textContent = 'Bağlantı yok. İnternet gelince sayfayı yeniden açın.'; return; } }
+    }
+    if (m) return dene(decodeURIComponent(m[1])); sor('Anahtar değişmiş. Yeni anahtarı yazın.');
+  })();
+})();
+</script>
+</body>
+</html>

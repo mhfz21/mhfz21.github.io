@@ -1,0 +1,33 @@
+{
+  "id": "/Shark/radar/",
+  "name": "Shark Radar",
+  "short_name": "Shark Radar",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "tr",
+  "orientation": "portrait",
+  "background_color": "#05080C",
+  "theme_color": "#05080C",
+  "description": "Günlük ve haftalık kripto radarı · telefonda çalışır, emir vermez",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
